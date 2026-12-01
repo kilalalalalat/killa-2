@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ROSSO RACER · Simulasi Balap Y2K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --red:#F50A1C;--maroon:#4D0C0C;--text:#2b0606;--win:rgba(255,236,236,.92);--win2:#fff;--shadow:#4D0C0C;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--text:#ffe3e3;--win:rgba(38,6,6,.92);--win2:#1e0505;--shadow:#000}
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;font-family:Rajdhani,system-ui,sans-serif;font-size:1.1rem;font-weight:500;color:var(--text);line-height:1.45;
+  background:radial-gradient(circle at 85% 6%,rgba(255,255,255,.35) 0 4%,transparent 5%),linear-gradient(160deg,var(--red) 0%,#a00812 45%,var(--maroon) 100%);
+  background-attachment:fixed;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.13;background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 4px)}
+main,header,footer{position:relative;z-index:1}
+h1,h2,h3,.title{font-family:Audiowide,sans-serif;font-weight:400;margin:0}
+:focus-visible{outline:3px dashed #fff;outline-offset:3px}
+.ticker{background:#000;color:#fff;border-bottom:3px solid #fff;overflow:hidden;white-space:nowrap;font-family:Audiowide,sans-serif;font-size:.75rem;padding:.45rem 0}
+.ticker span{display:inline-block;padding-left:100%;animation:slide 30s linear infinite}
+@keyframes slide{to{transform:translateX(-100%)}}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.1rem}
+.hero{text-align:center;padding:1.6rem 0 .2rem;color:#fff}
+.hero h1{font-size:clamp(2.4rem,11vw,5.6rem);line-height:1;letter-spacing:.03em;
+  background:linear-gradient(180deg,#fff 0%,#ffd0d4 38%,#4D0C0C 49%,#F50A1C 52%,#ffb0b6 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #1a0303;filter:drop-shadow(4px 4px 0 #1a0303)}
+.hero p{font-family:Audiowide,sans-serif;font-size:clamp(.75rem,2.6vw,1rem);margin:.7rem 0 0;text-shadow:2px 2px 0 var(--maroon)}
+.cols{display:grid;gap:1.3rem;margin:1.4rem 0 2rem}
+@media(min-width:900px){.cols{grid-template-columns:320px 1fr;align-items:start}}
+.win{background:var(--win);backdrop-filter:blur(6px);border:3px solid #1a0303;border-radius:14px;box-shadow:6px 6px 0 var(--shadow);overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:.45rem .7rem;color:#fff;font-size:.8rem;
+  background:linear-gradient(180deg,#ff8a93 0%,var(--red) 48%,#b00613 52%,var(--maroon) 100%);border-bottom:3px solid #1a0303}
+.dots{display:flex;gap:.3rem}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #1a0303;background:radial-gradient(circle at 30% 30%,#fff,#ff9aa2)}
+.body{padding:1rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem}
+.tab{font-family:Audiowide,sans-serif;font-size:.68rem;padding:.5rem .75rem;border:2px solid #1a0303;border-radius:8px;background:var(--win2);color:var(--text);cursor:pointer}
+.tab[aria-selected="true"]{color:#fff;background:linear-gradient(180deg,#ff8a93,var(--red) 50%,var(--maroon));box-shadow:inset 0 2px 0 rgba(255,255,255,.6),2px 2px 0 #1a0303}
+#info{background:var(--win2);border:3px solid #1a0303;border-radius:10px;padding:.9rem}
+#info h3{font-size:1.1rem;color:var(--red)}
+#info p{margin:.2rem 0 0}
+.row{display:grid;grid-template-columns:92px 1fr;gap:.5rem;align-items:center;font-weight:700;margin-top:.55rem}
+.track{height:16px;border:2px solid #1a0303;border-radius:999px;background:var(--win2);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:linear-gradient(180deg,#ff9aa2,var(--red) 50%,var(--maroon));transition:width .15s}
+.note{font-size:.9rem;margin:.8rem 0 0;opacity:.85}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:.7rem}
+.hb{background:var(--win2);border:3px solid #1a0303;border-radius:10px;text-align:center;padding:.3rem .2rem;box-shadow:2px 2px 0 var(--shadow);line-height:1.1}
+.hb small{display:block;font-size:.72rem;font-weight:700}
+.hb b{display:block;font-family:Audiowide,sans-serif;font-weight:400;font-size:clamp(1.1rem,4.5vw,1.7rem);color:var(--red)}
+.boost{display:grid;grid-template-columns:auto auto 1fr 56px;gap:.6rem;align-items:center;font-weight:700;margin-bottom:.7rem}
+#stage{position:relative;width:100%;aspect-ratio:16/10;border:3px solid #1a0303;border-radius:10px;overflow:hidden;background:#4D0C0C;touch-action:none}
+@media(max-width:700px){#stage{aspect-ratio:4/5}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ovl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-align:center;padding:1rem;color:#fff;background:rgba(26,3,3,.6)}
+#ovl h2{font-size:clamp(1.5rem,6vw,2.4rem);text-shadow:3px 3px 0 var(--maroon)}
+#ovl p{margin:0;max-width:30ch}
+.btn{font-family:Audiowide,sans-serif;font-size:.9rem;color:#fff;padding:.75rem 1.5rem;border:3px solid #1a0303;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#ff8a93 0%,var(--red) 48%,#b00613 52%,var(--maroon) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),4px 4px 0 #1a0303}
+.btn:active{transform:translate(3px,3px)}
+.ctl{display:grid;grid-template-columns:1fr 1fr .8fr 1.3fr;gap:.5rem;margin-top:.7rem}
+.ctl .btn{padding:0;height:58px;font-size:1rem;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+a.btn{text-decoration:none;display:inline-block}
+.bt{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.btn.alt{color:var(--maroon);background:linear-gradient(180deg,#fff 0%,#ffd5d8 48%,#ff9aa2 52%,#fff 100%)}
+.info .win{margin:1.4rem 0}
+.info p{margin:.4rem 0}
+.pills{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:.9rem}
+@media(min-width:720px){.pills{grid-template-columns:repeat(4,1fr)}}
+.pill{background:var(--win2);border:3px solid #1a0303;border-radius:12px;padding:.6rem;text-align:center;box-shadow:3px 3px 0 var(--shadow);line-height:1.2}
+.pill b{display:block;font-family:Audiowide,sans-serif;font-weight:400;color:var(--red);font-size:1.05rem}
+.pill small{font-size:.85rem;font-weight:700}
+.tl{list-style:none;margin:0;padding:0 0 0 1.4rem;border-left:4px solid var(--red);display:grid;gap:.9rem}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;left:-1.98rem;top:.3rem;width:16px;height:16px;border-radius:50%;border:3px solid #1a0303;background:radial-gradient(circle at 30% 30%,#fff,#ff9aa2)}
+.tl b{font-family:Audiowide,sans-serif;font-weight:400;color:var(--red)}
+.gr{display:grid;gap:1rem}
+@media(min-width:720px){.gr.c2{grid-template-columns:repeat(2,1fr)}.gr.c3{grid-template-columns:repeat(3,1fr)}}
+.cc{background:var(--win2);border:3px solid #1a0303;border-radius:12px;padding:.9rem;box-shadow:3px 3px 0 var(--shadow)}
+.cc h3{font-size:1rem;color:var(--red);margin:.2rem 0}
+.cc .cs{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 0 rgba(26,3,3,.25))}
+.spec{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:.4rem}
+.spec td{padding:.15rem 0;border-top:1px dashed rgba(120,60,60,.5)}
+.spec td:last-child{text-align:right;font-weight:700}
+.tw{overflow-x:auto}
+.tw table{border-collapse:collapse;min-width:640px;width:100%}
+.tw th,.tw td{border:2px solid #1a0303;padding:.4rem .6rem;text-align:left}
+.tw th{background:linear-gradient(180deg,#ff8a93,var(--red));color:#fff;font-family:Audiowide,sans-serif;font-weight:400;font-size:.72rem}
+.tw td{background:var(--win2)}
+.cta{text-align:center}
+.cta p{max-width:48ch;margin:.4rem auto 1rem}
+.hv{font-size:1.3rem;color:#F50A1C;text-shadow:1px 1px 0 #1a0303;letter-spacing:.08em}
+.mus{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.7rem;font-weight:700}
+.btn.sm{font-size:.7rem;padding:.5rem .9rem;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),3px 3px 0 #1a0303}
+#mn{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+footer{text-align:center;color:#fff;padding:0 1rem 2.5rem;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){.ticker span{animation:none;padding-left:0}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="ticker" aria-hidden="true"><span>★ ROSSO RACER ★ 3 LAP ★ 3 NYAWA ★ KEJAR JUARA 1 ★ PILIH FERRARI-MU ★ BOOST HIBRIDA ★ ROSSO RACER ★ 3 LAP ★ 3 NYAWA ★ KEJAR JUARA 1 ★</span></div>
+
+<header class="wrap hero">
+  <h1>ROSSO RACER</h1>
+  <p>Balap 3 lap di sirkuit malam dengan lima Ferrari kekinian</p>
+  <div class="bt"><a class="btn" href="#ferrari">Kenalan dengan Ferrari</a><a class="btn alt" href="#game">Langsung main</a></div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cs" viewBox="0 0 400 130"><path d="M6 94 C10 84 26 80 60 76 L132 62 C160 40 200 32 240 36 C282 40 316 56 350 68 L388 78 C394 82 394 90 392 96 L6 96 Z" fill="var(--c)" stroke="#1a0303" stroke-width="3" stroke-linejoin="round"/><path d="M150 60 C170 44 200 40 232 44 C262 48 284 56 304 66 L150 66 Z" fill="#1a0303"/><path d="M176 52 L214 48 L214 62 L166 62 Z" fill="#fff" opacity=".25"/><rect x="6" y="91" width="388" height="9" rx="4" fill="#1a0303"/><g stroke="#1a0303" stroke-width="3"><circle cx="88" cy="98" r="22" fill="#fff"/><circle cx="88" cy="98" r="12" fill="#1a0303"/><circle cx="314" cy="98" r="22" fill="#fff"/><circle cx="314" cy="98" r="12" fill="#1a0303"/></g></symbol></svg>
+
+<section class="wrap info" id="ferrari">
+  <div class="win">
+    <div class="bar"><span class="title">tentang_ferrari.txt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <p>Ferrari adalah pabrikan mobil sport asal Italia yang berbasis di Maranello. Perusahaan ini lahir dari tim balap: Enzo Ferrari mendirikan Scuderia Ferrari pada 1929, lalu mobil pertama yang memakai nama Ferrari, 125 S, muncul pada 1947. Sejak itu balapan dan mobil jalan raya Ferrari saling memengaruhi.</p>
+      <p>Hingga kini Ferrari dikenal lewat mesin V12, V8, dan V6 yang berteriak sampai putaran tinggi, desain buatan Italia, dan warna merah khasnya. Generasi terbarunya memadukan mesin bensin dengan motor listrik tanpa meninggalkan karakter itu.</p>
+      <div class="pills">
+        <div class="pill"><b>1947</b><small>mobil Ferrari pertama</small></div>
+        <div class="pill"><b>Maranello</b><small>markas dan pabrik, Italia</small></div>
+        <div class="pill"><b>Kuda jingkrak</b><small>lambang Cavallino Rampante</small></div>
+        <div class="pill"><b>Rosso Corsa</b><small>merah balap khas Italia</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="win">
+    <div class="bar"><span class="title">sejarah.log</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <ul class="tl">
+        <li><b>1929</b><br>Enzo Ferrari mendirikan Scuderia Ferrari di Modena untuk membalap dan menyiapkan mobil balap.</li>
+        <li><b>1947</b><br>125 S, mobil pertama bernama Ferrari, keluar dari Maranello.</li>
+        <li><b>1950</b><br>Debut di Formula 1. Ferrari satu-satunya tim yang ikut setiap musim sejak kejuaraan dimulai.</li>
+        <li><b>1962</b><br>250 GTO lahir, mobil GT balap yang kini jadi salah satu mobil klasik paling dicari.</li>
+        <li><b>1987</b><br>F40, mobil terakhir yang disetujui langsung oleh Enzo Ferrari, yang wafat pada 1988.</li>
+        <li><b>2002 dan 2013</b><br>Enzo Ferrari (V12) lalu LaFerrari, flagship hibrida V12 pertama Ferrari.</li>
+        <li><b>2019</b><br>SF90 Stradale, Ferrari produksi seri pertama berjenis plug-in hybrid.</li>
+        <li><b>2022</b><br>Purosangue, Ferrari empat pintu pertama.</li>
+        <li><b>2024</b><br>12Cilindri dan hypercar F80 diperkenalkan.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="win">
+    <div class="bar"><span class="title">lineup_detail.exe</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <p>Kelima mobil ini bisa kamu pilih di garasi game di bawah.</p>
+      <div class="gr c2">
+        <article class="cc"><svg class="cs" viewBox="0 0 400 130" style="--c:#F50A1C" role="img" aria-label="Ilustrasi 296 GTB"><use href="#cs"/></svg><h3>296 GTB (2021)</h3><p>Berpindah dari V8 ke V6 hibrida plug-in. Sosoknya kompak, ringan, dan bertenaga 830 CV.</p>
+          <table class="spec"><tr><td>Mesin</td><td>V6 3,0 L twin-turbo + 1 motor listrik</td></tr><tr><td>Tenaga gabungan</td><td>830 CV</td></tr><tr><td>0–100 / 0–200 km/jam</td><td>2,9 dtk / 7,3 dtk</td></tr><tr><td>Kecepatan puncak</td><td>330 km/jam</td></tr><tr><td>Penggerak</td><td>Roda belakang, DCT 8 percepatan</td></tr><tr><td>Baterai</td><td>7,45 kWh, ±25 km listrik</td></tr></table></article>
+        <article class="cc"><svg class="cs" viewBox="0 0 400 130" style="--c:#ffd54a" role="img" aria-label="Ilustrasi SF90 Stradale"><use href="#cs"/></svg><h3>SF90 Stradale (2019)</h3><p>Nama SF90 merujuk 90 tahun Scuderia Ferrari. Tiga motor listrik membuatnya Ferrari seri pertama dengan tenaga 1.000 CV.</p>
+          <table class="spec"><tr><td>Mesin</td><td>V8 4,0 L twin-turbo + 3 motor listrik</td></tr><tr><td>Tenaga gabungan</td><td>1.000 CV</td></tr><tr><td>0–100 / 0–200 km/jam</td><td>2,5 dtk / 6,7 dtk</td></tr><tr><td>Kecepatan puncak</td><td>340 km/jam</td></tr><tr><td>Penggerak</td><td>Semua roda, DCT 8 percepatan</td></tr><tr><td>Baterai</td><td>7,9 kWh, ±25 km listrik</td></tr></table></article>
+        <article class="cc"><svg class="cs" viewBox="0 0 400 130" style="--c:#00CED1" role="img" aria-label="Ilustrasi 12Cilindri"><use href="#cs"/></svg><h3>12Cilindri (2024)</h3><p>Penerus 812 Superfast yang menjaga tradisi V12 mesin depan, dengan sayap belakang aktif di bodinya.</p>
+          <table class="spec"><tr><td>Mesin</td><td>V12 6,5 L atmosferik</td></tr><tr><td>Tenaga</td><td>830 CV</td></tr><tr><td>0–100 / 0–200 km/jam</td><td>2,9 dtk / 8,3 dtk</td></tr><tr><td>Kecepatan puncak</td><td>340+ km/jam</td></tr><tr><td>Penggerak</td><td>Roda belakang, DCT 8 percepatan</td></tr></table></article>
+        <article class="cc"><svg class="cs" viewBox="0 0 400 130" style="--c:#D8B3E0" role="img" aria-label="Ilustrasi Purosangue"><use href="#cs"/></svg><h3>Purosangue (2022)</h3><p>Ferrari empat pintu, empat kursi pertama. Ferrari menyebutnya bukan SUV, tetapi mobil sport yang lebih praktis untuk harian.</p>
+          <table class="spec"><tr><td>Mesin</td><td>V12 6,5 L atmosferik</td></tr><tr><td>Tenaga</td><td>725 CV</td></tr><tr><td>0–100 / 0–200 km/jam</td><td>3,3 dtk / 10,6 dtk</td></tr><tr><td>Kecepatan puncak</td><td>310+ km/jam</td></tr><tr><td>Penggerak</td><td>Semua roda, DCT 8 percepatan</td></tr></table></article>
+        <article class="cc" style="grid-column:1/-1"><svg class="cs" viewBox="0 0 400 130" style="--c:#ffffff;max-width:420px;margin:0 auto" role="img" aria-label="Ilustrasi F80"><use href="#cs"/></svg><h3>F80 (2024)</h3><p>Hypercar penerus LaFerrari yang dibatasi 799 unit. Ferrari mengambil teknologi balapnya, termasuk V6 twin-turbo dengan tiga motor listrik.</p>
+          <table class="spec"><tr><td>Mesin</td><td>V6 3,0 L twin-turbo + 3 motor listrik</td></tr><tr><td>Tenaga gabungan</td><td>1.200 CV</td></tr><tr><td>0–100 / 0–200 km/jam</td><td>2,15 dtk / 5,75 dtk</td></tr><tr><td>Kecepatan puncak</td><td>350 km/jam</td></tr><tr><td>Produksi</td><td>799 unit</td></tr></table></article>
+      </div>
+    </div>
+  </div>
+
+  <div class="win">
+    <div class="bar"><span class="title">bandingkan.xls</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <div class="tw" tabindex="0" role="region" aria-label="Tabel perbandingan, geser ke samping">
+        <table>
+          <thead><tr><th>Model</th><th>Tahun</th><th>Mesin</th><th>Tenaga</th><th>0–100</th><th>Puncak</th></tr></thead>
+          <tbody>
+            <tr><td>296 GTB</td><td>2021</td><td>V6 hibrida</td><td>830 CV</td><td>2,9 dtk</td><td>330 km/jam</td></tr>
+            <tr><td>SF90 Stradale</td><td>2019</td><td>V8 hibrida</td><td>1.000 CV</td><td>2,5 dtk</td><td>340 km/jam</td></tr>
+            <tr><td>12Cilindri</td><td>2024</td><td>V12</td><td>830 CV</td><td>2,9 dtk</td><td>340+ km/jam</td></tr>
+            <tr><td>Purosangue</td><td>2022</td><td>V12</td><td>725 CV</td><td>3,3 dtk</td><td>310+ km/jam</td></tr>
+            <tr><td>F80</td><td>2024</td><td>V6 hibrida</td><td>1.200 CV</td><td>2,15 dtk</td><td>350 km/jam</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="win">
+    <div class="bar"><span class="title">teknologi.dll</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <div class="gr c3">
+        <div class="cc"><h3>Hibrida plug-in</h3><p>Motor listrik menutup jeda respons turbo dan memberi torsi instan. SF90 dan 296 GTB juga bisa melaju beberapa kilometer hanya dengan listrik.</p></div>
+        <div class="cc"><h3>Aerodinamika aktif</h3><p>Sayap dan flap bergerak otomatis untuk menambah downforce saat menikung atau mengurangi hambatan di jalur lurus, misalnya pada SF90 dan 12Cilindri.</p></div>
+        <div class="cc"><h3>Manettino</h3><p>Tombol putar di setir untuk memilih mode berkendara, dari nyaman sampai sport. Fitur ini hadir sejak F430 pada 2004.</p></div>
+        <div class="cc"><h3>Kontrol selip</h3><p>Sistem Side Slip Control membantu pengemudi menahan mobil tetap terkendali saat ekor mobil mulai melayang di tikungan.</p></div>
+        <div class="cc"><h3>Kokpit digital</h3><p>Panel instrumen layar penuh dan tombol sentuh di setir. Beberapa model, seperti 12Cilindri dan Purosangue, menyediakan layar tambahan untuk penumpang depan.</p></div>
+        <div class="cc"><h3>Suara mesin</h3><p>Mesin Ferrari ditala supaya terdengar khas, dari raungan V12 atmosferik sampai suara V6 hibrida yang lebih tinggi.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="win">
+    <div class="bar"><span class="title">fakta_cepat.txt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <ul class="tl">
+        <li>Kuda jingkrak berasal dari lambang pilot perang Francesco Baracca. Enzo Ferrari memakainya setelah bertemu keluarga Baracca.</li>
+        <li>Latar kuning di lambang Ferrari adalah warna kota Modena, tempat Enzo Ferrari lahir.</li>
+        <li>Merah balap Italia disebut Rosso Corsa. Warna ini sudah dipakai mobil balap Italia sejak awal abad ke-20.</li>
+        <li>Penamaan model punya arti: 296 berarti 2,96 liter dengan 6 silinder, sedangkan 12Cilindri berarti 12 silinder.</li>
+        <li>F80 hanya dibuat 799 unit, jadi sangat sulit ditemui di jalan.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="win cta">
+    <div class="bar"><span class="title">mulai_balapan.exe</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <h2 class="title">Siap turun ke lintasan?</h2>
+      <p>Pilih salah satu dari lima Ferrari di atas, lalu lawan 8 pembalap dalam 3 lap.</p>
+      <a class="btn" href="#game">Ke garasi dan lintasan</a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="game">
+  <div class="cols">
+    <section class="win" aria-labelledby="g1">
+      <div class="bar"><span class="title" id="g1">garasi.exe</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="body">
+        <div class="tabs" role="tablist" aria-label="Pilih mobil" id="tabs"></div>
+        <div id="info" aria-live="polite"></div>
+        <p class="note">Waktu 0–100 dan kecepatan puncak mengacu pada data pabrikan. Handling dan durasi boost adalah penilaian gim.</p>
+      </div>
+    </section>
+
+    <section class="win" aria-labelledby="g2">
+      <div class="bar"><span class="title" id="g2">sim_balap.exe</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="body">
+        <div class="hud">
+          <div class="hb"><small>Kecepatan</small><b id="sp">0</b><small>km/jam</small></div>
+          <div class="hb"><small>Lap</small><b id="lp">1/3</b><small>putaran</small></div>
+          <div class="hb"><small>Posisi</small><b id="ps">9/9</b><small>peringkat</small></div>
+          <div class="hb"><small>Waktu</small><b id="tm">0:00</b><small>menit</small></div>
+        </div>
+        <div class="boost"><span class="hv" id="hv" aria-label="Nyawa">♥♥♥</span><span>Boost</span><div class="track"><div class="fill" id="bf" style="width:100%"></div></div><span id="bl">Siap</span></div>
+        <div class="mus"><button class="btn sm" id="mu" aria-pressed="true">♪ Musik: nyala</button><button class="btn sm" id="mf2">Lagu sendiri</button><input type="file" id="mf" accept="audio/*" hidden><span id="mn">Bawaan: synthwave Y2K</span></div>
+        <div id="stage">
+          <canvas id="cv" aria-label="Layar permainan balap"></canvas>
+          <div id="ovl">
+            <h2 id="ot">SIAP BALAP?</h2>
+            <p id="om">Balapan 3 lap melawan 8 mobil. Tiap tabrakan mengurangi satu dari 3 nyawa. Finis di posisi terbaik!</p>
+            <button class="btn" id="go">Mulai</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <button class="btn" id="bl2" aria-label="Belok kiri">◀</button>
+          <button class="btn" id="br2" aria-label="Belok kanan">▶</button>
+          <button class="btn" id="bk" aria-label="Rem">REM</button>
+          <button class="btn" id="bs" aria-label="Boost">BOOST</button>
+        </div>
+        <p class="note">Keyboard: ← → atau A D untuk belok, Spasi untuk boost, ↓ atau S untuk rem.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="title">★ ROSSO RACER · Y2K EDITION ★</div>
+</footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cv=$("cv"),cx=cv.getContext("2d"),stage=$("stage"),ovl=$("ovl");
+const fmt=n=>String(n).replace(".",",");
+let W=300,H=300;
+function fit(){const d=Math.min(window.devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0)}
+window.addEventListener("resize",fit);
+
+/* mobil: t = 0-100 km/jam (dtk), top = km/jam, h = handling, b = durasi boost (dtk) */
+const CARS=[
+ {n:"296 GTB",tag:"V6 hibrida plug-in",t:2.9,top:330,h:.9,b:4},
+ {n:"SF90 Stradale",tag:"V8 hibrida, penggerak semua roda",t:2.5,top:340,h:.95,b:4},
+ {n:"12Cilindri",tag:"V12 atmosferik",t:2.9,top:340,h:.85,b:2.5},
+ {n:"Purosangue",tag:"V12, SUV empat pintu",t:3.3,top:310,h:.75,b:2.5},
+ {n:"F80",tag:"V6 hibrida, hypercar",t:2.15,top:350,h:1,b:5}
+];
+let ci=0,state="idle";
+const tabs=$("tabs"),info=$("info");
+function showCar(){
+  [...tabs.children].forEach((b,k)=>b.setAttribute("aria-selected",k===ci));
+  const c=CARS[ci];
+  const v=[["Akselerasi",(4-c.t)/2*100],["Kecepatan",c.top-250],["Handling",c.h*100],["Boost",c.b/5*100]];
+  info.innerHTML="<h3>"+c.n+"</h3><p>"+c.tag+"</p><p>0–100 km/jam "+fmt(c.t)+" dtk, puncak "+c.top+" km/jam</p>"+
+    v.map(x=>'<div class="row"><span>'+x[0]+'</span><div class="track"><div class="fill" style="width:'+Math.max(8,Math.min(100,x[1]))+'%"></div></div></div>').join("");
+}
+CARS.forEach((c,i)=>{const b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.textContent=c.n;
+  b.onclick=()=>{if(state==="run"||state==="count")return;ci=i;showCar()};tabs.appendChild(b)});
+
+/* lintasan */
+const SL=200,RW=1400,CH=1000,CD=.84,PZ=CH*CD,DR=110;
+const seg=[];
+function st(n){for(let i=0;i<n;i++)seg.push({curve:0})}
+function sec(e,h,l,c){const n=e+h+l;for(let i=0;i<n;i++){let k=i<e?i/e:i<e+h?1:(n-i)/l;k=k*k*(3-2*k);seg.push({curve:c*k})}}
+[[25,40,25,2.2],[25,30,25,-2.8],[30,0,30,1.6],[20,50,20,-2],[25,20,25,3],[25,60,25,-1.5]].forEach(a=>{st(50);sec(a[0],a[1],a[2],a[3])});st(40);
+const N=seg.length,TL=N*SL;
+const STARS=Array.from({length:26},()=>[Math.random(),Math.random(),.4+Math.random()*.6]);
+const COL=["#00CED1","#D8B3E0","#ffffff","#ffd54a","#8f7cff","#ff9aa2"];
+
+const LAPS=3,NR=8,LI=4;
+const RIV=[["Giulia","#00CED1"],["Marco","#D8B3E0"],["Luca","#ffffff"],["Sofia","#ffd54a"],["Enzo","#8f7cff"],["Chiara","#ff9aa2"],["Paolo","#3ddc84"],["Dante","#ff7a1a"]];
+const SKY=Array.from({length:22},()=>[Math.random(),.3+Math.random()*.9,.4+Math.random()*.8]);
+let pos,Dt,px,v,t,lives,lap,rank,rows,banner,bt,bc,inv,shake,cd,sunX=0,pb=0,best=0,cars=[];
+try{best=+localStorage.getItem("rosso-best-t")||0}catch(e){}
+function spawn(){cars=RIV.map((r,i)=>({nm:r[0],c:r[1],d:500+i*380+Math.random()*120,x:[-.55,0,.55][(i*2)%3],b:212+i*15+Math.random()*8,v:0,ph:Math.random()*6}))}
+function reset(){pos=0;Dt=0;px=0;v=0;t=0;lives=3;lap=1;rank=NR+1;rows=[];banner=0;bt=0;bc=0;inv=0;shake=0;cd=0;spawn()}
+reset();
+
+const inp={l:0,r:0,br:0,bo:0};
+const ft=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function start(){reset();state="count";cd=3.2;ovl.hidden=true;musStart()}
+function finish(ok){
+  state="over";musStop();
+  let h,m;
+  if(ok){
+    h=rank===1?"JUARA 1!":"FINISH!";
+    m="Posisi "+rank+" dari "+(NR+1)+"<br>Waktu "+ft(t);
+    if(!best||t<best){best=t;try{localStorage.setItem("rosso-best-t",best)}catch(e){}}
+  }else{h="NYAWA HABIS";m="Tabrakan 3 kali di lap "+lap+".<br>Posisi terakhir "+rank+" dari "+(NR+1)}
+  if(best)m+="<br>Rekor waktu "+ft(best);
+  $("ot").textContent=h;$("om").innerHTML=m;$("go").textContent="Main lagi";ovl.hidden=false;
+}
+$("go").onclick=start;
+
+function upd(dt){
+  const c=CARS[ci],run=state==="run",b=seg[Math.floor(pos/SL)%N];
+  if(state==="count"){cd-=dt;if(cd<=0)state="run"}
+  else if(run){
+    const bo=bt>0,top=c.top*(bo?1.06:1);
+    if(inp.bo&&!pb&&bt<=0&&bc<=0){bt=c.b;whoosh()}
+    const acc=(100/c.t)*(1-Math.pow(Math.min(v/top,1),2.2))*(bo?1.7:1);
+    v+=inp.br?-130*dt:acc*dt;
+    if(v>top)v-=50*dt;
+    if(Math.abs(px)>.85&&v>120)v-=120*dt;
+    v=Math.max(0,v);
+    if(bt>0){bt-=dt;if(bt<=0){bt=0;bc=6}}else if(bc>0)bc-=dt;
+    const sp=v/350;
+    px+=(inp.r-inp.l)*dt*(.8+1.6*sp)*c.h*1.3-dt*2*sp*sp*b.curve*.3;
+    px=Math.max(-1,Math.min(1,px));
+    t+=dt;
+  }else{v+=(110-v)*Math.min(1,dt*2);px*=1-Math.min(1,dt*3)}
+  pb=inp.bo;
+  if(state!=="count")Dt+=v*30*dt;
+  pos=Dt%TL;
+  const nl=Math.min(LAPS,Math.floor(Dt/TL)+1);
+  if(run&&nl!==lap){lap=nl;banner=1.6}
+  banner-=dt;
+  sunX-=b.curve*(v/350)*dt*60;sunX*=1-dt*.4;sunX=Math.max(-W*.35,Math.min(W*.35,sunX));
+  for(const k of cars){
+    const tg=run?k.b*(1+.03*Math.sin(t*.7+k.ph)):state==="count"?0:110;
+    k.v+=(tg-k.v)*dt*(run?.5:2);k.d+=k.v*30*dt;
+    let dz=((k.d-Dt)%TL+TL)%TL;if(dz>TL/2)dz-=TL;
+    if(run&&inv<=0&&Math.abs(dz)<260&&Math.abs(k.x+.08*Math.sin(t*.5+k.ph)-px)<.3){
+      v=Math.max(70,v*.35);inv=1.5;shake=.45;px+=px>=k.x?.12:-.12;lives--;if(bt>0){bt=0;bc=6}
+    }
+  }
+  rows=[{n:"Kamu",d:Dt,me:1}].concat(cars.map(k=>({n:k.nm,d:k.d}))).sort((a,b)=>b.d-a.d);
+  rank=rows.findIndex(r=>r.me)+1;
+  inv-=dt;shake-=dt;
+  if(run&&lives<=0)finish(false);else if(run&&Dt>=LAPS*TL)finish(true);
+}
+
+function P(a,b,c,d,e,f,g,h,col){cx.fillStyle=col;cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.lineTo(e,f);cx.lineTo(g,h);cx.closePath();cx.fill()}
+const sh=(c,f)=>{const n=parseInt(c.slice(1),16);return"rgb("+Math.min(255,(n>>16&255)*f|0)+","+Math.min(255,(n>>8&255)*f|0)+","+Math.min(255,(n&255)*f|0)+")"};
+/* mobil 3D: model poligon diproyeksikan dengan kamera yang sama dengan jalan */
+function car3(ax,gy,w,col,pl){
+  if(w<3)return;
+  const hw=W/2,K=CD*RW*W/2,z=K/w,sd=ax>hw?-1:1;
+  const pr=(X,Y,Lz)=>{const zz=z+Lz*RW,m=K/zz;return[hw+(ax-hw)*m/w+X*m,H/2+(gy-H/2)*m/w-Y*m*H/W]};
+  cx.lineJoin="round";cx.lineWidth=Math.max(1,w*.01);cx.strokeStyle="#1a0303";
+  const F=(c,...p)=>{cx.fillStyle=c;cx.beginPath();p.forEach((q,j)=>j?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill();cx.stroke()};
+  const B=(x0,x1,y0,y1,l0,l1,c)=>{const e=sd<0?x0:x1;
+    F(sh(c,.6),pr(e,y0,l0),pr(e,y0,l1),pr(e,y1,l1),pr(e,y1,l0));
+    F(sh(c,1.2),pr(x0,y1,l0),pr(x1,y1,l0),pr(x1,y1,l1),pr(x0,y1,l1));
+    F(c,pr(x0,y0,l0),pr(x1,y0,l0),pr(x1,y1,l0),pr(x0,y1,l0))};
+  cx.fillStyle=pl?"rgba(0,206,209,.4)":"rgba(0,0,0,.35)";cx.beginPath();
+  [[-.2,-.02],[.2,-.02],[.2,.72],[-.2,.72]].forEach((p,j)=>{const q=pr(p[0],0,p[1]);j?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.closePath();cx.fill();
+  const D="#15151c",gl="#241838",fs=-sd;
+  B(fs<0?-.185:.15,fs<0?-.15:.185,0,.07,.5,.6,D);B(fs<0?-.185:.15,fs<0?-.15:.185,0,.07,.06,.16,D);
+  B(-.15,.15,.02,.09,0,.68,col);
+  F(sh(gl,1.3),pr(sd*.12,.09,.2),pr(sd*.095,.165,.29),pr(sd*.095,.165,.44),pr(sd*.12,.09,.52));
+  F(sh(col,1.2),pr(-.095,.165,.29),pr(.095,.165,.29),pr(.095,.165,.44),pr(-.095,.165,.44));
+  F(gl,pr(-.12,.09,.2),pr(.12,.09,.2),pr(.095,.165,.29),pr(-.095,.165,.29));
+  B(sd<0?-.185:.15,sd<0?-.15:.185,0,.07,.5,.6,D);B(sd<0?-.185:.15,sd<0?-.15:.185,0,.07,.06,.16,D);
+  B(-.1,-.085,.09,.135,.01,.03,D);B(.085,.1,.09,.135,.01,.03,D);B(-.145,.145,.135,.15,0,.075,"#1a1a24");
+  F("#ff2a3a",pr(-.14,.05,-.002),pr(-.06,.05,-.002),pr(-.06,.078,-.002),pr(-.14,.078,-.002));
+  F("#ff2a3a",pr(.06,.05,-.002),pr(.14,.05,-.002),pr(.14,.078,-.002),pr(.06,.078,-.002));
+  F("#7a0812",pr(-.06,.062,-.002),pr(.06,.062,-.002),pr(.06,.07,-.002),pr(-.06,.07,-.002));
+  F("#0a0a0a",pr(-.075,.025,-.003),pr(-.045,.025,-.003),pr(-.045,.045,-.003),pr(-.075,.045,-.003));
+  F("#0a0a0a",pr(.045,.025,-.003),pr(.075,.025,-.003),pr(.075,.045,-.003),pr(.045,.045,-.003));
+}
+
+function render(){
+  cx.save();
+  if(shake>0)cx.translate((Math.random()-.5)*30*shake,(Math.random()-.5)*20*shake);
+  const WH=H/W;
+  let g=cx.createLinearGradient(0,0,0,H/2);
+  g.addColorStop(0,"#1a0303");g.addColorStop(.45,"#4D0C0C");g.addColorStop(.8,"#F50A1C");g.addColorStop(1,"#ffb0b6");
+  cx.fillStyle=g;cx.fillRect(-20,-20,W+40,H/2+20);
+  cx.fillStyle="#fff";STARS.forEach(s=>{cx.globalAlpha=s[2]*.8;cx.fillRect(s[0]*W,s[1]*H*.38,2,2)});cx.globalAlpha=1;
+  const sr=Math.min(W,H)*.22;
+  g=cx.createLinearGradient(0,H/2-sr,0,H/2);g.addColorStop(0,"#fff");g.addColorStop(1,"#ff8a93");
+  cx.fillStyle=g;cx.beginPath();cx.arc(W/2+sunX,H/2,sr,0,7);cx.fill();
+  cx.fillStyle="#2a0606";SKY.forEach(s=>cx.fillRect(s[0]*W+sunX*.3,H/2-s[1]*H*.1,s[2]*W*.04,s[1]*H*.1+1));
+  cx.fillStyle="#3d0909";cx.fillRect(-20,H/2,W+40,H/2+20);
+
+  const bi=Math.floor(pos/SL),bs=seg[bi%N],bp=(pos%SL)/SL,camX=px*RW,S=[],BK=[];
+  let dx=-(bs.curve*bp),x=0;
+  for(let n=0;n<DR;n++){
+    const i=bi+n,s=seg[i%N],z1=i*SL-pos,z2=z1+SL;
+    if(z1>CD){const a=CD/z1,a2=CD/z2;
+      S[n]={i,x1:W/2+a*(x-camX)*W/2,x2:W/2+a2*(x+dx-camX)*W/2,y1:H/2+a*CH*H/2,y2:H/2+a2*CH*H/2,w1:a*RW*W/2,w2:a2*RW*W/2}}
+    x+=dx;dx+=s.curve;
+  }
+  cars.forEach(k=>{const z=(k.d+PZ)%TL,n=((Math.floor(z/SL)-bi)%N+N)%N;if(n>0&&n<DR&&S[n])(BK[n]=BK[n]||[]).push({k,z})});
+
+  for(let n=DR-1;n>0;n--){
+    const q=S[n];
+    if(q&&q.y2<q.y1){
+      const {x1,x2,y1,y2,w1,w2,i}=q,m=i%N,L=Math.floor(i/3)%2,r1=w1*.12,r2=w2*.12;
+      cx.fillStyle=L?"#5a0c12":"#3d0909";cx.fillRect(0,y2,W,y1-y2+1);
+      P(x1-w1-r1,y1,x1-w1,y1,x2-w2,y2,x2-w2-r2,y2,L?"#F50A1C":"#fff");
+      P(x1+w1+r1,y1,x1+w1,y1,x2+w2,y2,x2+w2+r2,y2,L?"#F50A1C":"#fff");
+      P(x1-w1,y1,x1+w1,y1,x2+w2,y2,x2-w2,y2,L?"#34343f":"#2c2c36");
+      if(!L)[-.33,.33].forEach(l=>{const p1=x1+w1*l,p2=x2+w2*l,q1=w1*.012,q2=w2*.012;P(p1-q1,y1,p1+q1,y1,p2+q2,y2,p2-q2,y2,"#fff")});
+      if(m===LI||m===LI+1)for(let c=0;c<10;c++){const a=-1+c*.2,b=a+.2;P(x1+w1*a,y1,x1+w1*b,y1,x2+w2*b,y2,x2+w2*a,y2,(c+i)%2?"#fff":"#111")}
+      const h1=w1*.09*WH,h2=w2*.09*WH,o1=w1*1.14,o2=w2*1.14,wc=(i>>1)%2?"#fff":"#F50A1C",gs=Math.floor(m/36)%4;
+      [-1,1].forEach(sd=>{
+        P(x1+sd*o1,y1,x1+sd*o1,y1-h1,x2+sd*o2,y2-h2,x2+sd*o2,y2,wc);
+        P(x1+sd*o1,y1-h1,x1+sd*o1,y1-h1*1.14,x2+sd*o2,y2-h2*1.14,x2+sd*o2,y2-h2,"#1a0303");
+      });
+      if(gs===1||gs===3){
+        const sd=gs===1?1:-1,e1=w1*1.3,e2=w2*1.3,t1=w1*.5*WH,t2=w2*.5*WH;
+        P(x1+sd*e1,y1,x1+sd*e1,y1-t1,x2+sd*e2,y2-t2,x2+sd*e2,y2,"#21060a");
+        P(x1+sd*e1,y1-t1*.2,x1+sd*e1,y1-t1*.75,x2+sd*e2,y2-t2*.75,x2+sd*e2,y2-t2*.2,["#00CED1","#D8B3E0","#ff6a8a"][i%3]);
+        P(x1+sd*e1,y1-t1,x1+sd*e1,y1-t1*1.07,x2+sd*e2,y2-t2*1.07,x2+sd*e2,y2-t2,"#fff");
+      }
+      if(i%14===0)[-1,1].forEach(sd=>{
+        const a=x1+sd*w1*1.5,ph=w1*.8*WH;
+        cx.strokeStyle="#1a0303";cx.lineWidth=Math.max(1,w1*.02);cx.beginPath();cx.moveTo(a,y1);cx.lineTo(a,y1-ph);cx.stroke();
+        cx.fillStyle="rgba(0,206,209,.25)";cx.beginPath();cx.arc(a,y1-ph,Math.max(4,w1*.12),0,7);cx.fill();
+        cx.fillStyle="#fff";cx.beginPath();cx.arc(a,y1-ph,Math.max(2,w1*.04),0,7);cx.fill();
+      });
+      if(m===LI){
+        const hh=w1*.95*WH,a=x1-w1*1.2,e=x1+w1*1.2,by=y1-hh,bh=w1*.22*WH,pw2=w1*.1;
+        cx.fillStyle="#1a0303";cx.fillRect(a-pw2/2,by,pw2,hh);cx.fillRect(e-pw2/2,by,pw2,hh);
+        cx.fillStyle="#2a0a14";cx.fillRect(a,by,e-a,bh);
+        cx.strokeStyle="#00CED1";cx.lineWidth=Math.max(1,w1*.015);cx.strokeRect(a,by,e-a,bh);
+        const cn=18,cw=(e-a)/cn;
+        for(let c=0;c<cn;c++){cx.fillStyle=c%2?"#fff":"#111";cx.fillRect(a+c*cw,by,cw,bh*.28)}
+        cx.fillStyle="#fff";cx.textAlign="center";cx.font="400 "+Math.max(8,Math.round(bh*.5))+"px Audiowide,sans-serif";
+        cx.fillText("FINISH",x1,by+bh*.88);
+      }
+    }
+    if(BK[n]&&q)BK[n].forEach(o=>{
+      const p=(o.z%SL)/SL,w=q.w1+(q.w2-q.w1)*p;
+      car3(q.x1+(q.x2-q.x1)*p+(o.k.x+.08*Math.sin(t*.5+o.k.ph))*w,q.y1+(q.y2-q.y1)*p,w,o.k.c,0);
+    });
+  }
+  g=cx.createLinearGradient(0,H/2-2,0,H/2+H*.12);g.addColorStop(0,"rgba(61,9,9,.95)");g.addColorStop(1,"rgba(61,9,9,0)");
+  cx.fillStyle=g;cx.fillRect(0,H/2-2,W,H*.12+2);
+
+  const wp=CD/PZ*RW*W/2,tilt=(inp.r-inp.l)*wp*.015;
+  if(inv<=0||Math.floor(inv*12)%2)car3(W/2+tilt,H*.985,wp,"#F50A1C",1);
+  fx(wp*.3,tilt);
+  cx.textAlign="center";
+  if(state==="count"){
+    cx.font="900 "+Math.round(H*.22)+"px Audiowide,sans-serif";cx.lineWidth=8;cx.strokeStyle="#4D0C0C";cx.fillStyle="#fff";
+    const m=Math.ceil(cd-.2)>0?String(Math.ceil(cd-.2)):"GO!";
+    cx.strokeText(m,W/2,H*.42);cx.fillText(m,W/2,H*.42);
+  }
+  if(banner>0&&state==="run"){
+    cx.font="900 "+Math.round(H*.1)+"px Audiowide,sans-serif";cx.lineWidth=6;cx.strokeStyle="#4D0C0C";cx.fillStyle="#fff";
+    const m=lap===LAPS?"LAP FINAL":"LAP "+lap;cx.strokeText(m,W/2,H*.3);cx.fillText(m,W/2,H*.3);
+  }
+  const lw=Math.min(W*.36,150),fs=Math.max(10,Math.min(13,W*.028)),mi=rows.findIndex(r=>r.me);
+  const list=mi>4?rows.slice(0,5).concat([rows[mi]]):rows.slice(0,5);
+  cx.fillStyle="rgba(26,3,3,.62)";cx.fillRect(6,6,lw,list.length*(fs+4)+6);
+  cx.font="700 "+fs+"px Rajdhani,sans-serif";cx.textAlign="left";
+  list.forEach((r,j)=>{cx.fillStyle=r.me?"#ffd54a":"#fff";cx.fillText((rows.indexOf(r)+1)+". "+r.n,12,6+(j+1)*(fs+4)-1)});
+  cx.restore();
+}
+
+function hud(){
+  $("sp").textContent=Math.round(v);$("lp").textContent=lap+"/"+LAPS;$("ps").textContent=rank+"/"+(NR+1);$("tm").textContent=ft(t);
+  const lv=Math.max(0,lives);$("hv").textContent="♥".repeat(lv)+"♡".repeat(3-lv);
+  const c=CARS[ci];let f,l;
+  if(bt>0){f=bt/c.b;l="Aktif"}else if(bc>0){f=1-bc/6;l=Math.ceil(bc)+" dtk"}else{f=1;l="Siap"}
+  $("bf").style.width=Math.round(f*100)+"%";$("bl").textContent=l;
+}
+
+/* input */
+const KM={arrowleft:"l",a:"l",arrowright:"r",d:"r",arrowdown:"br",s:"br"," ":"bo"};
+window.addEventListener("keydown",e=>{const k=KM[e.key.toLowerCase()];if(k){inp[k]=1;if(state==="run"||state==="count")e.preventDefault()}});
+window.addEventListener("keyup",e=>{const k=KM[e.key.toLowerCase()];if(k)inp[k]=0});
+[["bl2","l"],["br2","r"],["bk","br"],["bs","bo"]].forEach(a=>{
+  const el=$(a[0]);
+  el.addEventListener("pointerdown",e=>{e.preventDefault();inp[a[1]]=1;if(el.setPointerCapture)el.setPointerCapture(e.pointerId)});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>{inp[a[1]]=0}));
+  el.addEventListener("contextmenu",e=>e.preventDefault());
+});
+
+/* efek boost: api knalpot, garis kecepatan, percikan */
+let fp=[];
+function fx(pw,tilt){
+  const on=bt>0&&state==="run",ey=H*.985-pw*.12*(H/W),sz=Math.max(2,pw*.03);
+  if(on){
+    cx.save();
+    const rg=cx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);
+    rg.addColorStop(0,"rgba(255,120,0,0)");rg.addColorStop(1,"rgba(255,110,0,.4)");
+    cx.fillStyle=rg;cx.fillRect(0,0,W,H);
+    cx.strokeStyle="rgba(255,255,255,.35)";cx.lineWidth=2;cx.beginPath();
+    for(let k=0;k<14;k++){const a=Math.random()*6.283,r1=H*.3+Math.random()*H*.2,r2=r1+H*.25;cx.moveTo(W/2+Math.cos(a)*r1*1.3,H/2+Math.sin(a)*r1);cx.lineTo(W/2+Math.cos(a)*r2*1.3,H/2+Math.sin(a)*r2)}
+    cx.stroke();cx.restore();
+  }
+  cx.globalCompositeOperation="lighter";
+  if(on)[-1,1].forEach(sd=>{
+    const ex=W/2+tilt+sd*pw*.2,fl=.75+Math.random()*.5,R=pw*.28*fl;
+    const g=cx.createRadialGradient(ex,ey,0,ex,ey,R);
+    g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(.25,"rgba(255,214,90,.85)");g.addColorStop(.6,"rgba(255,90,20,.45)");g.addColorStop(1,"rgba(255,30,0,0)");
+    cx.fillStyle=g;cx.beginPath();cx.arc(ex,ey,R,0,7);cx.fill();
+    cx.fillStyle="rgba(255,140,30,.85)";cx.beginPath();cx.moveTo(ex-pw*.05,ey);cx.lineTo(ex+pw*.05,ey);cx.lineTo(ex+(Math.random()-.5)*pw*.08,ey+pw*.3*fl);cx.closePath();cx.fill();
+    cx.fillStyle="rgba(120,200,255,.9)";cx.beginPath();cx.moveTo(ex-pw*.025,ey);cx.lineTo(ex+pw*.025,ey);cx.lineTo(ex,ey+pw*.16*fl);cx.closePath();cx.fill();
+    for(let k=0;k<3;k++)fp.push({x:ex,y:ey,vx:(Math.random()-.5)*5+sd*2,vy:1+Math.random()*4,l:18+Math.random()*12,m:30});
+  });
+  fp=fp.filter(p=>p.l>0);
+  fp.forEach(p=>{cx.fillStyle="rgba(255,"+(120+p.l*4|0)+",40,"+Math.min(1,p.l/p.m)+")";cx.fillRect(p.x,p.y,sz,sz);p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--});
+  cx.globalCompositeOperation="source-over";
+}
+
+/* musik: synthwave orisinal dibuat langsung di browser (WebAudio) */
+let AC=null,mg=null,sg=null,NB=null,musOn=true,custom=null,nextT=0,step=0,timer=null,playing=false;
+const SP=60/108/4,NOTE=m=>440*Math.pow(2,(m-69)/12);
+const CHD=[[36,[60,63,67]],[32,[56,60,63]],[39,[63,67,70]],[34,[58,62,65]]];
+const ARP=[0,1,2,1,2,1,0,1,2,1,2,1,0,2,1,2];
+function aInit(){
+  if(AC)return;
+  try{
+    AC=new(window.AudioContext||window.webkitAudioContext)();
+    mg=AC.createGain();mg.gain.value=musOn?.5:0;mg.connect(AC.destination);
+    sg=AC.createGain();sg.gain.value=.7;sg.connect(AC.destination);
+    NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }catch(e){AC=null}
+}
+function env(g,t,a,d,pk){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function osc(type,f,t,dur,vol,lp){
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;let n=o;
+  if(lp){const b=AC.createBiquadFilter();b.type="lowpass";b.frequency.value=lp;o.connect(b);n=b}
+  n.connect(g);g.connect(mg);env(g,t,.01,dur,vol);o.start(t);o.stop(t+dur+.05);
+}
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);o.connect(g);g.connect(mg);env(g,t,.005,.22,.9);o.start(t);o.stop(t+.3)}
+function nz(t,dur,vol,hp,d){
+  const s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=hp;
+  const g=AC.createGain();s.connect(f);f.connect(g);g.connect(d||mg);env(g,t,.003,dur,vol);s.start(t);s.stop(t+dur+.05);
+}
+function whoosh(){
+  if(!AC)return;const t=AC.currentTime;nz(t,.9,.5,500,sg);
+  const o=AC.createOscillator(),g=AC.createGain();o.type="sawtooth";o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(700,t+.7);
+  o.connect(g);g.connect(sg);env(g,t,.05,.8,.18);o.start(t);o.stop(t+.95);
+}
+function sched(){
+  while(nextT<AC.currentTime+.2){
+    const t=nextT,s=step%64,i=s%16,c=CHD[Math.floor(s/16)];
+    if(i%4===0||i===10)kick(t);
+    if(i===4||i===12){nz(t,.16,.45,1800);osc("triangle",190,t,.1,.3)}
+    if(i%2===0){nz(t,i===14?.14:.04,.1,7500);osc("sawtooth",NOTE(c[0]+(i%8===6?12:0)),t,SP*1.7,.26,600)}
+    osc("square",NOTE(c[1][ARP[i]]+12),t,SP*.85,.07,2800);
+    if(i===0)c[1].forEach(m=>osc("triangle",NOTE(m),t,SP*15,.06,1200));
+    if(s>=32&&i%4===2)osc("sawtooth",NOTE(c[1][2]+24),t,SP*.9,.05,3500);
+    nextT+=SP;step++;
+  }
+}
+function musStart(){
+  aInit();if(AC&&AC.state==="suspended")AC.resume();
+  if(custom){custom.muted=!musOn;custom.play().catch(()=>{});return}
+  if(!AC||playing)return;
+  playing=true;nextT=AC.currentTime+.08;step=0;timer=setInterval(sched,40);
+}
+function musStop(){playing=false;clearInterval(timer);if(custom)custom.pause()}
+$("mu").onclick=()=>{
+  musOn=!musOn;$("mu").textContent="♪ Musik: "+(musOn?"nyala":"mati");$("mu").setAttribute("aria-pressed",musOn);
+  if(mg)mg.gain.value=musOn?.5:0;if(custom)custom.muted=!musOn;
+};
+$("mf2").onclick=()=>$("mf").click();
+$("mf").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(custom){custom.pause();URL.revokeObjectURL(custom.src)}
+  playing=false;clearInterval(timer);
+  custom=new Audio(URL.createObjectURL(f));custom.loop=true;custom.volume=.85;custom.muted=!musOn;
+  $("mn").textContent="Lagu: "+f.name;
+  if(state==="run"||state==="count")custom.play().catch(()=>{});
+};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){if(AC)AC.suspend();if(custom)custom.pause()}
+  else if(state==="run"||state==="count"){if(AC)AC.resume();if(custom)custom.play().catch(()=>{})}
+});
+
+showCar();fit();
+let last=0;
+function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;upd(dt);render();hud();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
